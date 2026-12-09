@@ -32,10 +32,12 @@ class RecordingService : LifecycleService() {
     companion object {
         const val ACTION_START = "com.tecno.quickvideo.START"
         const val ACTION_STOP = "com.tecno.quickvideo.STOP"
+        const val EXTRA_USE_FRONT_CAMERA = "use_front_camera"
         private const val CHANNEL_ID = "quick_video_recording"
         private const val NOTIFICATION_ID = 7001
     }
     private var recording: Recording? = null
+    private var useFrontCamera = true
     private var stopRequested = false
     private var startRequested = false
     private var cameraProvider: ProcessCameraProvider? = null
@@ -48,6 +50,8 @@ class RecordingService : LifecycleService() {
         when (intent?.action) {
             ACTION_STOP -> requestStopRecording()
             ACTION_START, null -> if (!startRequested && recording == null) {
+                useFrontCamera = intent?.getBooleanExtra(EXTRA_USE_FRONT_CAMERA, true) ?: true
+                stopRequested = false
                 startRequested = true
                 beginForegroundAndRecording()
             }
@@ -84,7 +88,9 @@ class RecordingService : LifecycleService() {
                 ).build()
                 val capture = VideoCapture.withOutput(recorder)
                 provider.unbindAll()
-                provider.bindToLifecycle(this, CameraSelector.DEFAULT_FRONT_CAMERA, capture)
+                val selector = if (useFrontCamera) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
+                if (!provider.hasCamera(selector)) throw IllegalStateException("Selected camera is not available on this phone")
+                provider.bindToLifecycle(this, selector, capture)
                 startMediaRecording(capture)
             } catch (e: Exception) {
                 updateNotification("Camera unavailable: ${e.localizedMessage ?: "device error"}")
