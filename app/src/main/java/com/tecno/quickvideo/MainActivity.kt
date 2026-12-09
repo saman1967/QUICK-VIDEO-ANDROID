@@ -3,8 +3,12 @@ package com.tecno.quickvideo
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
+import android.view.Gravity
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -16,21 +20,29 @@ class MainActivity : AppCompatActivity() {
     private lateinit var status: TextView
     private lateinit var recordButton: Button
     private lateinit var stopButton: Button
-    private lateinit var cameraButton: Button
+    private lateinit var frontButton: Button
+    private lateinit var backButton: Button
     private var useFrontCamera = true
     private val requestCode = 101
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         buildScreen()
+        refreshCameraButtons()
         updateState()
+
         recordButton.setOnClickListener {
             if (hasCorePermissions()) startRecordingService() else requestNeededPermissions()
         }
-        cameraButton.setOnClickListener {
-            useFrontCamera = !useFrontCamera
-            cameraButton.text = if (useFrontCamera) "CAMERA: FRONT" else "CAMERA: BACK"
-            status.text = if (useFrontCamera) "Front camera selected" else "Back camera selected"
+        frontButton.setOnClickListener {
+            useFrontCamera = true
+            refreshCameraButtons()
+            status.text = "Front camera selected"
+        }
+        backButton.setOnClickListener {
+            useFrontCamera = false
+            refreshCameraButtons()
+            status.text = "Back camera selected"
         }
         stopButton.setOnClickListener {
             val i = Intent(this, RecordingService::class.java).setAction(RecordingService.ACTION_STOP)
@@ -43,50 +55,121 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun roundedButton(color: Int): GradientDrawable =
+        GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = 18f
+        }
+
     private fun buildScreen() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(28, 48, 28, 28)
-            setBackgroundColor(android.graphics.Color.rgb(16, 24, 39))
-            gravity = android.view.Gravity.CENTER_HORIZONTAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(24, 40, 24, 28)
+            setBackgroundColor(Color.rgb(16, 24, 39))
         }
+
         val title = TextView(this).apply {
-            text = "QUICK VIDEO"; textSize = 30f
-            setTextColor(android.graphics.Color.WHITE)
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            text = "QUICK VIDEO"
+            textSize = 29f
+            setTextColor(Color.WHITE)
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
         }
         val subtitle = TextView(this).apply {
-            text = "One Touch • Front / Back Camera • Audio"; textSize = 14f
-            setTextColor(android.graphics.Color.LTGRAY); setPadding(0, 12, 0, 28)
+            text = "Simple video recording"
+            textSize = 14f
+            setTextColor(Color.LTGRAY)
+            gravity = Gravity.CENTER
+            setPadding(0, 8, 0, 30)
+        }
+        val cameraLabel = TextView(this).apply {
+            text = "SELECT CAMERA"
+            textSize = 13f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.LTGRAY)
+            gravity = Gravity.CENTER
+            setPadding(0, 0, 0, 10)
         }
         status = TextView(this).apply {
-            text = "Ready"; textSize = 17f
-            setTextColor(android.graphics.Color.WHITE); setPadding(0, 0, 0, 20)
+            text = "Ready to record"
+            textSize = 16f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            setPadding(8, 18, 8, 22)
         }
-        cameraButton = Button(this).apply {
-            text = "CAMERA: FRONT"; textSize = 15f; isAllCaps = false
+
+        frontButton = Button(this).apply {
+            text = "FRONT CAMERA"
+            textSize = 13f
+            isAllCaps = false
+            setTextColor(Color.WHITE)
+            typeface = Typeface.DEFAULT_BOLD
+            minHeight = 58
+            stateListAnimator = null
         }
+        backButton = Button(this).apply {
+            text = "BACK CAMERA"
+            textSize = 13f
+            isAllCaps = false
+            setTextColor(Color.WHITE)
+            typeface = Typeface.DEFAULT_BOLD
+            minHeight = 58
+            stateListAnimator = null
+        }
+        val cameraRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        cameraRow.addView(frontButton, LinearLayout.LayoutParams(0, 60, 1f).apply { marginEnd = 6 })
+        cameraRow.addView(backButton, LinearLayout.LayoutParams(0, 60, 1f).apply { marginStart = 6 })
+
         recordButton = Button(this).apply {
-            text = "START RECORDING"; textSize = 17f; isAllCaps = false
-            setTextColor(android.graphics.Color.WHITE)
-            setBackgroundTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.rgb(190, 35, 45)))
+            text = "●   START VIDEO"
+            textSize = 19f
+            isAllCaps = false
+            setTextColor(Color.WHITE)
+            typeface = Typeface.DEFAULT_BOLD
+            minHeight = 70
+            stateListAnimator = null
+            background = roundedButton(Color.rgb(198, 38, 50))
         }
         stopButton = Button(this).apply {
-            text = "STOP & SAVE"; textSize = 16f; isAllCaps = false
-            setTextColor(android.graphics.Color.WHITE)
-            setBackgroundTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.rgb(65, 75, 90)))
+            text = "■   STOP & SAVE"
+            textSize = 17f
+            isAllCaps = false
+            setTextColor(Color.WHITE)
+            typeface = Typeface.DEFAULT_BOLD
+            minHeight = 62
+            stateListAnimator = null
+            background = roundedButton(Color.rgb(65, 78, 96))
         }
         val note = TextView(this).apply {
-            text = "Select Front or Back camera before recording. Android shows recording and camera/microphone privacy indicators."
-            textSize = 12f; setTextColor(android.graphics.Color.LTGRAY); setPadding(0, 28, 0, 0)
+            text = "Videos are saved in Phone Storage > Movies > QuickVideo. Android shows a recording notification and camera/microphone privacy indicators."
+            textSize = 12f
+            setTextColor(Color.LTGRAY)
+            gravity = Gravity.CENTER
+            setPadding(8, 26, 8, 0)
         }
-        root.addView(title); root.addView(subtitle); root.addView(status)
-        root.addView(cameraButton, LinearLayout.LayoutParams(-1, 52))
-        val rp = LinearLayout.LayoutParams(-1, 58); rp.topMargin = 10
-        root.addView(recordButton, rp)
-        val sp = LinearLayout.LayoutParams(-1, 54); sp.topMargin = 10
-        root.addView(stopButton, sp); root.addView(note)
+
+        root.addView(title)
+        root.addView(subtitle)
+        root.addView(cameraLabel)
+        root.addView(cameraRow, LinearLayout.LayoutParams(-1, 60))
+        root.addView(status)
+        root.addView(recordButton, LinearLayout.LayoutParams(-1, 70))
+        root.addView(stopButton, LinearLayout.LayoutParams(-1, 62).apply { topMargin = 12 })
+        root.addView(note)
         setContentView(root)
+    }
+
+    private fun refreshCameraButtons() {
+        frontButton.background = roundedButton(
+            if (useFrontCamera) Color.rgb(25, 115, 190) else Color.rgb(55, 65, 80)
+        )
+        backButton.background = roundedButton(
+            if (!useFrontCamera) Color.rgb(25, 115, 190) else Color.rgb(55, 65, 80)
+        )
     }
 
     private fun hasCorePermissions(): Boolean =
