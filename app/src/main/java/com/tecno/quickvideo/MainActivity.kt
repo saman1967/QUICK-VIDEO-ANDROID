@@ -15,6 +15,7 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
@@ -77,7 +78,7 @@ class MainActivity : AppCompatActivity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = android.view.Gravity.CENTER_HORIZONTAL
-            setPadding(24, 32, 24, 24)
+            setPadding(24, 24, 24, 24)
             setBackgroundColor(Color.rgb(16, 24, 39))
         }
         val title = TextView(this).apply {
@@ -125,10 +126,17 @@ class MainActivity : AppCompatActivity() {
             setTextColor(Color.WHITE); typeface = Typeface.DEFAULT_BOLD; minHeight = 60
             stateListAnimator = null; background = roundedButton(Color.rgb(25, 115, 95))
         }
+        val voiceTitle = TextView(this).apply {
+            text = "VOICE CONTROL – HOW TO USE"
+            textSize = 14f; typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.rgb(120, 210, 255)); gravity = android.view.Gravity.CENTER
+            setPadding(8, 16, 8, 6)
+        }
         val voiceHelp = TextView(this).apply {
-            text = "Voice commands: Front Camera • Back Camera • Video On • Stop Video"
-            textSize = 12f; setTextColor(Color.LTGRAY); gravity = android.view.Gravity.CENTER
-            setPadding(8, 8, 8, 12)
+            text = "1. Tap the green VOICE CONTROL OFF button.\\n2. Allow Microphone permission when asked.\\n3. Wait for Listening for voice commands.\\n4. Say one command clearly:\\n   • Front Camera or Back Camera\\n   • Video On to start recording\\n   • Stop Video to stop and save\\n5. Tap VOICE CONTROL ON to turn listening OFF.\\n\\nKeep this app open while using voice commands."
+            textSize = 13f; setTextColor(Color.WHITE); gravity = android.view.Gravity.START
+            setPadding(14, 10, 14, 14)
+            background = roundedButton(Color.rgb(34, 47, 67))
         }
         val note = TextView(this).apply {
             text = "Videos save to Phone Storage > Movies > QuickVideo. Recording remains visible through Android's notification and privacy indicators."
@@ -139,13 +147,18 @@ class MainActivity : AppCompatActivity() {
         root.addView(subtitle)
         root.addView(cameraLabel)
         root.addView(cameraRow, LinearLayout.LayoutParams(-1, 60))
+        root.addView(voiceButton, LinearLayout.LayoutParams(-1, 64).apply { topMargin = 16 })
+        root.addView(voiceTitle)
+        root.addView(voiceHelp, LinearLayout.LayoutParams(-1, -2))
         root.addView(status)
         root.addView(recordButton, LinearLayout.LayoutParams(-1, 70))
         root.addView(stopButton, LinearLayout.LayoutParams(-1, 62).apply { topMargin = 10 })
-        root.addView(voiceButton, LinearLayout.LayoutParams(-1, 60).apply { topMargin = 18 })
-        root.addView(voiceHelp)
         root.addView(note)
-        setContentView(root)
+        val scroll = ScrollView(this).apply {
+            fillViewport = true
+            addView(root)
+        }
+        setContentView(scroll)
     }
 
     private fun refreshCameraButtons() {
