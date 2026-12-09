@@ -127,9 +127,19 @@ class RecordingService : LifecycleService() {
             PendingIntent.FLAG_UPDATE_CURRENT or if (Build.VERSION.SDK_INT >= 23) PendingIntent.FLAG_IMMUTABLE else 0)
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.presence_video_online)
-            .setContentTitle("QUICK VIDEO").setContentText(message).setContentIntent(openPending)
-            .setOngoing(true).addAction(android.R.drawable.ic_media_pause, "STOP & SAVE", stopPending)
-            .setPriority(NotificationCompat.PRIORITY_LOW).build()
+            .setContentTitle("QUICK VIDEO")
+            .setContentText(message)
+            .setStyle(NotificationCompat.BigTextStyle().bigText("$message\nTap STOP & SAVE to finish recording."))
+            .setSubText("Recording controls")
+            .setContentIntent(openPending)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setOnlyAlertOnce(true)
+            .setAutoCancel(false)
+            .setOngoing(true)
+            .addAction(android.R.drawable.ic_media_pause, "STOP & SAVE", stopPending)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .build()
     }
 
     private fun updateNotification(message: String) {
