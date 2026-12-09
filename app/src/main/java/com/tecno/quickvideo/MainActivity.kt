@@ -133,7 +133,7 @@ class MainActivity : AppCompatActivity() {
             setPadding(8, 16, 8, 6)
         }
         val voiceHelp = TextView(this).apply {
-            text = "1. Tap the green VOICE CONTROL OFF button.\\n2. Allow Microphone permission when asked.\\n3. Wait for Listening for voice commands.\\n4. Say one command clearly:\\n   • Front Camera or Back Camera\\n   • Video On to start recording\\n   • Stop Video to stop and save\\n5. Tap VOICE CONTROL ON to turn listening OFF.\\n\\nKeep this app open while using voice commands."
+            text = "1. Tap the green VOICE CONTROL OFF button.\n2. Allow Microphone permission when asked.\n3. Wait for Listening for voice commands.\n4. Say one command clearly:\n   • Front Camera or Back Camera\n   • Video On to start recording\n   • Stop Video to stop and save\n5. Tap VOICE CONTROL ON to turn listening OFF.\n\nKeep this app open while using voice commands."
             textSize = 13f; setTextColor(Color.WHITE); gravity = android.view.Gravity.START
             setPadding(14, 10, 14, 14)
             background = roundedButton(Color.rgb(34, 47, 67))
@@ -155,7 +155,7 @@ class MainActivity : AppCompatActivity() {
         root.addView(stopButton, LinearLayout.LayoutParams(-1, 62).apply { topMargin = 10 })
         root.addView(note)
         val scroll = ScrollView(this).apply {
-            fillViewport = true
+            isFillViewport = true
             addView(root)
         }
         setContentView(scroll)
