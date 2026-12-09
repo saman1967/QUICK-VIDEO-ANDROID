@@ -16,6 +16,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var status: TextView
     private lateinit var recordButton: Button
     private lateinit var stopButton: Button
+    private lateinit var cameraButton: Button
+    private var useFrontCamera = true
     private val requestCode = 101
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -24,6 +26,11 @@ class MainActivity : AppCompatActivity() {
         updateState()
         recordButton.setOnClickListener {
             if (hasCorePermissions()) startRecordingService() else requestNeededPermissions()
+        }
+        cameraButton.setOnClickListener {
+            useFrontCamera = !useFrontCamera
+            cameraButton.text = if (useFrontCamera) "CAMERA: FRONT" else "CAMERA: BACK"
+            status.text = if (useFrontCamera) "Front camera selected" else "Back camera selected"
         }
         stopButton.setOnClickListener {
             val i = Intent(this, RecordingService::class.java).setAction(RecordingService.ACTION_STOP)
@@ -49,12 +56,15 @@ class MainActivity : AppCompatActivity() {
             typeface = android.graphics.Typeface.DEFAULT_BOLD
         }
         val subtitle = TextView(this).apply {
-            text = "One Touch • Front Camera • Audio"; textSize = 14f
-            setTextColor(android.graphics.Color.LTGRAY); setPadding(0, 12, 0, 42)
+            text = "One Touch • Front / Back Camera • Audio"; textSize = 14f
+            setTextColor(android.graphics.Color.LTGRAY); setPadding(0, 12, 0, 28)
         }
         status = TextView(this).apply {
             text = "Ready"; textSize = 17f
-            setTextColor(android.graphics.Color.WHITE); setPadding(0, 0, 0, 28)
+            setTextColor(android.graphics.Color.WHITE); setPadding(0, 0, 0, 20)
+        }
+        cameraButton = Button(this).apply {
+            text = "CAMERA: FRONT"; textSize = 15f; isAllCaps = false
         }
         recordButton = Button(this).apply {
             text = "START RECORDING"; textSize = 17f; isAllCaps = false
@@ -67,13 +77,15 @@ class MainActivity : AppCompatActivity() {
             setBackgroundTintList(android.content.res.ColorStateList.valueOf(android.graphics.Color.rgb(65, 75, 90)))
         }
         val note = TextView(this).apply {
-            text = "Android displays a recording notification and camera/microphone privacy indicators while recording."
-            textSize = 12f; setTextColor(android.graphics.Color.LTGRAY); setPadding(0, 36, 0, 0)
+            text = "Select Front or Back camera before recording. Android shows recording and camera/microphone privacy indicators."
+            textSize = 12f; setTextColor(android.graphics.Color.LTGRAY); setPadding(0, 28, 0, 0)
         }
         root.addView(title); root.addView(subtitle); root.addView(status)
-        root.addView(recordButton, LinearLayout.LayoutParams(-1, 58))
-        val p = LinearLayout.LayoutParams(-1, 54); p.topMargin = 12
-        root.addView(stopButton, p); root.addView(note)
+        root.addView(cameraButton, LinearLayout.LayoutParams(-1, 52))
+        val rp = LinearLayout.LayoutParams(-1, 58); rp.topMargin = 10
+        root.addView(recordButton, rp)
+        val sp = LinearLayout.LayoutParams(-1, 54); sp.topMargin = 10
+        root.addView(stopButton, sp); root.addView(note)
         setContentView(root)
     }
 
@@ -88,10 +100,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun startRecordingService() {
-        val i = Intent(this, RecordingService::class.java).setAction(RecordingService.ACTION_START)
+        val i = Intent(this, RecordingService::class.java)
+            .setAction(RecordingService.ACTION_START)
+            .putExtra(RecordingService.EXTRA_USE_FRONT_CAMERA, useFrontCamera)
         try {
             ContextCompat.startForegroundService(this, i)
-            status.text = "Starting recording…"
+            status.text = "Starting ${if (useFrontCamera) "front" else "back"} camera…"
         } catch (e: Exception) {
             status.text = "Could not start: ${e.localizedMessage ?: "device restriction"}"
         }
